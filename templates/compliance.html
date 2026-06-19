@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Compliance Checker</title>
+  <link rel="stylesheet" href="/static/compliance.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <header class="page-header">
+      <div class="header-inner">
+        <img src="/static/logo1.png" alt="Logo" class="header-logo" />
+        <h1 class="header-title">Project Compliance Checker</h1>
+        <a href="/" class="back-link">← Dashboard</a>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ── FORM ── -->
+      <section class="form-section card">
+        <h2 class="section-heading"><span class="step-badge">1</span> Project Details</h2>
+        <form id="compliance-form" class="form-grid">
+          <div class="field-group">
+            <label class="field-label">Road Width (ft)
+              <input type="number" name="roadWidth" required min="0" step="0.1" placeholder="e.g. 30" />
+            </label>
+            <label class="field-label">Plot Size (sqm)
+              <input type="number" name="plotSize" required min="0" step="0.1" placeholder="e.g. 200" />
+            </label>
+            <label class="field-label">Total Units
+              <input type="number" name="totalUnits" required min="0" placeholder="e.g. 12" />
+            </label>
+            <label class="field-label">Number of Floors
+              <input type="number" name="floors" required min="0" placeholder="e.g. 4" />
+            </label>
+            <label class="field-label">Building Height (m)
+              <input type="number" name="buildingHeight" step="0.1" placeholder="e.g. 15" />
+            </label>
+            <label class="field-label">Building Type
+              <select name="buildingType" required>
+                <option value="Residential">Residential</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Mixed Use">Mixed Use</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Villa">Villa</option>
+              </select>
+            </label>
+            <label class="field-label">Parking Availability
+              <select name="parking" required>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </label>
+            <label class="field-label">Chennai Zone / Location
+              <input type="text" name="zone" required placeholder="e.g. Anna Nagar" />
+            </label>
+            <label class="field-label">Corner Plot
+              <select name="cornerPlot" required>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="btn-primary" id="check-btn">
+            <span class="btn-icon">🔍</span> Check Compliance
+          </button>
+        </form>
+      </section>
+
+      <!-- ── LOADING ── -->
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <p>Analysing project against legal documents…</p>
+      </div>
+
+      <!-- ── COMPLIANCE RESULTS ── -->
+      <section id="result" class="hidden">
+
+        <!-- Score banner -->
+        <div id="score-banner" class="score-banner card"></div>
+
+        <!-- Rules -->
+        <div id="rules-card" class="card collapsible">
+          <h3 class="card-title collapsible-toggle" data-target="rules-body">📋 Applicable Rules <span class="chevron">▼</span></h3>
+          <div id="rules-body" class="card-body"></div>
+        </div>
+
+        <!-- Violations -->
+        <div id="violations-card" class="card collapsible">
+          <h3 class="card-title collapsible-toggle" data-target="violations-body">⚠️ Violations Detected <span class="chevron">▼</span></h3>
+          <div id="violations-body" class="card-body"></div>
+        </div>
+
+        <!-- Approvals -->
+        <div id="approvals-card" class="card collapsible">
+          <h3 class="card-title collapsible-toggle" data-target="approvals-body">✅ Required Approvals <span class="chevron">▼</span></h3>
+          <div id="approvals-body" class="card-body"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div id="recommendations-card" class="card collapsible">
+          <h3 class="card-title collapsible-toggle" data-target="rec-body">💡 AI Recommendations <span class="chevron">▼</span></h3>
+          <div id="rec-body" class="card-body"></div>
+        </div>
+
+        <!-- References -->
+        <div id="references-card" class="card collapsible">
+          <h3 class="card-title collapsible-toggle" data-target="ref-body">📚 Legal References <span class="chevron">▼</span></h3>
+          <div id="ref-body" class="card-body"></div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div id="disclaimer-card" class="disclaimer-card"></div>
+
+        <!-- ── LEGAL DOCUMENTS SECTION ── -->
+        <div class="legal-docs-header">
+          <h2 class="section-heading"><span class="step-badge">2</span> Legal Document Analysis</h2>
+          <p class="section-sub">Based on your project inputs, Claude has read the actual legal PDFs and extracted the rules that apply to your project.</p>
+          <div id="legal-loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Reading legal documents…</p>
+          </div>
+        </div>
+
+        <!-- Legal doc tabs -->
+        <div id="legal-tabs" class="legal-tabs hidden">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="cmda">🏛️ CMDA / TNCDRBR</button>
+            <button class="tab-btn" data-tab="rera">🏠 RERA</button>
+            <button class="tab-btn" data-tab="income_tax">💰 Income Tax</button>
+            <button class="tab-btn" data-tab="gst">🧾 GST</button>
+          </div>
+          <div id="tab-cmda"       class="tab-panel active"></div>
+          <div id="tab-rera"       class="tab-panel hidden"></div>
+          <div id="tab-income_tax" class="tab-panel hidden"></div>
+          <div id="tab-gst"        class="tab-panel hidden"></div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+  // ── Collapsible cards ──
+  document.addEventListener('click', e => {
+    const toggle = e.target.closest('.collapsible-toggle');
+    if (!toggle) return;
+    const targetId = toggle.dataset.target;
+    const body = document.getElementById(targetId);
+    if (!body) return;
+    body.classList.toggle('hidden');
+    toggle.querySelector('.chevron').textContent = body.classList.contains('hidden') ? '▶' : '▼';
+  });
+
+  // ── Tab switching ──
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    btn.classList.add('active');
+    const panel = document.getElementById('tab-' + tab);
+    if (panel) panel.classList.remove('hidden');
+  });
+
+  // ── Badge helper ──
+  function badge(status) {
+    const map = {
+      'Compliant'          : 'badge-green',
+      'Partially Compliant': 'badge-yellow',
+      'Non-Compliant'      : 'badge-red',
+      'Warning'            : 'badge-yellow',
+      'Violation'          : 'badge-red',
+      'Required'           : 'badge-blue',
+      'Optional'           : 'badge-gray',
+      'Not Applicable'     : 'badge-gray',
+    };
+    return `<span class="badge ${map[status] || 'badge-gray'}">${status}</span>`;
+  }
+
+  // ── Form submit ──
+  const form    = document.getElementById('compliance-form');
+  const loading = document.getElementById('loading');
+  const result  = document.getElementById('result');
+
+  let lastPayload = null;
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    loading.classList.remove('hidden');
+    result.classList.add('hidden');
+    document.getElementById('legal-tabs').classList.add('hidden');
+
+    const fd = new FormData(form);
+    const payload = {};
+    fd.forEach((v, k) => {
+      if (v === 'true' || v === 'false') payload[k] = v === 'true';
+      else payload[k] = isNaN(v) || v === '' ? v : Number(v);
+    });
+    lastPayload = payload;
+
+    try {
+      const resp = await fetch('/api/compliance/check', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      renderCompliance(data);
+      result.classList.remove('hidden');
+      // Auto-fetch legal docs
+      fetchLegalDocs(payload);
+    } catch (err) {
+      alert('Error contacting server: ' + err.message);
+    } finally {
+      loading.classList.add('hidden');
+    }
+  });
+
+  // ── Render compliance results ──
+  function renderCompliance(d) {
+    // Score banner
+    const scoreColor = d.score >= 75 ? '#22c55e' : d.score >= 50 ? '#f59e0b' : '#ef4444';
+    document.getElementById('score-banner').innerHTML = `
+      <div class="score-row">
+        <div class="score-circle" style="--score-color:${scoreColor}">
+          <span class="score-num">${d.score ?? 0}</span>
+          <span class="score-label">/ 100</span>
+        </div>
+        <div class="score-info">
+          <div class="score-status">${badge(d.status || 'Unknown')}</div>
+          <p class="score-summary">${d.summary || ''}</p>
+          ${d.retrieved_chunk_count ? `<p class="chunk-info">📄 ${d.retrieved_chunk_count} legal document chunks analysed</p>` : ''}
+        </div>
+      </div>`;
+
+    // Rules
+    const rulesHtml = (d.rules || []).map(r => `
+      <div class="rule-row">
+        ${badge(r.status)}
+        <div class="rule-detail">
+          <strong>${r.category}</strong>: ${r.rule}
+          <div class="rule-values">
+            <span class="val-label">Rule:</span> ${r.applicable_value} &nbsp;|&nbsp;
+            <span class="val-label">Project:</span> ${r.project_value}
+          </div>
+        </div>
+      </div>`).join('') || '<p class="empty">No rules retrieved.</p>';
+    document.getElementById('rules-body').innerHTML = rulesHtml;
+
+    // Violations
+    const viol = d.violations || [];
+    document.getElementById('violations-body').innerHTML = viol.length
+      ? viol.map(v => `<div class="list-item viol-item">⛔ ${v}</div>`).join('')
+      : '<div class="list-item ok-item">✅ No violations detected.</div>';
+
+    // Approvals
+    const apprHtml = (d.approvals || []).map(a => `
+      <div class="list-item">
+        <strong>${a.name}</strong> ${a.required ? badge('Required') : badge('Optional')}
+        <div class="appr-reason">${a.reason}</div>
+      </div>`).join('') || '<p class="empty">None identified.</p>';
+    document.getElementById('approvals-body').innerHTML = apprHtml;
+
+    // Recommendations
+    document.getElementById('rec-body').innerHTML = (d.recommendations || [])
+      .map(r => `<div class="list-item rec-item">💡 ${r}</div>`).join('')
+      || '<p class="empty">No recommendations.</p>';
+
+    // References
+    document.getElementById('ref-body').innerHTML = (d.references || [])
+      .map(ref => `
+        <div class="ref-item">
+          <div class="ref-source">${ref.source} — §${ref.rule_number} — ${ref.section_name} (p.${ref.page})</div>
+          ${ref.excerpt ? `<blockquote class="ref-excerpt">${ref.excerpt}</blockquote>` : ''}
+        </div>`).join('')
+      || '<p class="empty">No references cited.</p>';
+
+    // Disclaimer
+    document.getElementById('disclaimer-card').innerHTML =
+      `<p>⚖️ <em>${d.disclaimer || 'This is for guidance only.'}</em></p>`;
+  }
+
+  // ── Fetch all legal docs ──
+  async function fetchLegalDocs(payload) {
+    const legalLoading = document.getElementById('legal-loading');
+    const legalTabs    = document.getElementById('legal-tabs');
+    legalLoading.classList.remove('hidden');
+    legalTabs.classList.add('hidden');
+
+    try {
+      const resp = await fetch('/api/compliance/legal-docs', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      renderLegalDocs(data);
+      legalTabs.classList.remove('hidden');
+    } catch (err) {
+      legalLoading.innerHTML = `<p class="error-msg">Error loading legal docs: ${err.message}</p>`;
+    } finally {
+      legalLoading.classList.add('hidden');
+    }
+  }
+
+  // ── Render one legal-doc panel ──
+  function renderLegalPanel(d) {
+    if (!d || d.error) {
+      return `<div class="error-msg">⚠️ ${d?.error || 'Failed to load.'}</div>`;
+    }
+
+    const applicabilityBadge = d.applies
+      ? '<span class="badge badge-green">Applicable</span>'
+      : '<span class="badge badge-gray">Not Applicable</span>';
+
+    // Key provisions
+    const provisions = (d.key_provisions || []).map(p => `
+      <div class="provision-card">
+        <div class="provision-header">
+          <span class="provision-sec">§ ${p.section}</span>
+          <span class="provision-title">${p.title}</span>
+          <span class="provision-src">${p.source} — p.${p.page}</span>
+        </div>
+        <div class="provision-body">
+          <p><strong>Requirement:</strong> ${p.requirement}</p>
+          <p class="provision-impact"><strong>Project Impact:</strong> ${p.project_impact}</p>
+        </div>
+      </div>`).join('') || '<p class="empty">No specific provisions extracted.</p>';
+
+    // Obligations
+    const obligations = (d.obligations || [])
+      .map(o => `<li>${o}</li>`).join('') || '<li>None identified.</li>';
+
+    // Deadlines
+    const deadlines = (d.deadlines || [])
+      .map(dl => `<li>🕐 ${dl}</li>`).join('') || '<li>No specific deadlines.</li>';
+
+    // Penalties
+    const penalties = (d.penalties || [])
+      .map(p => `<li>⚠️ ${p}</li>`).join('') || '<li>No penalties listed.</li>';
+
+    // Checklist
+    const checklist = (d.checklist || []).map(c => {
+      const icon = c.status === 'Required' ? '☐' : c.status === 'Optional' ? '◻' : '✗';
+      return `<div class="checklist-item ${c.status === 'Required' ? 'check-required' : c.status === 'Optional' ? 'check-optional' : 'check-na'}">
+        <span class="check-icon">${icon}</span>
+        <span>${c.item}</span>
+        ${badge(c.status)}
+      </div>`;
+    }).join('') || '<p class="empty">No checklist items.</p>';
+
+    return `
+      <div class="legal-panel-inner">
+        <div class="legal-panel-top">
+          <h3 class="legal-act-name">${d.act_name || '—'}</h3>
+          <div class="legal-applicability">${applicabilityBadge} ${d.applicability || ''}</div>
+        </div>
+
+        <h4 class="sub-heading">Key Provisions from the Document</h4>
+        ${provisions}
+
+        <div class="legal-grid-3">
+          <div>
+            <h4 class="sub-heading">Obligations</h4>
+            <ul class="plain-list">${obligations}</ul>
+          </div>
+          <div>
+            <h4 class="sub-heading">Deadlines</h4>
+            <ul class="plain-list">${deadlines}</ul>
+          </div>
+          <div>
+            <h4 class="sub-heading">Penalties</h4>
+            <ul class="plain-list">${penalties}</ul>
+          </div>
+        </div>
+
+        <h4 class="sub-heading">Compliance Checklist</h4>
+        <div class="checklist">${checklist}</div>
+      </div>`;
+  }
+
+  function renderLegalDocs(data) {
+    ['cmda', 'rera', 'income_tax', 'gst'].forEach(key => {
+      const panel = document.getElementById('tab-' + key);
+      if (panel) panel.innerHTML = renderLegalPanel(data[key]);
+    });
+  }
+  </script>
+</body>
+</html>

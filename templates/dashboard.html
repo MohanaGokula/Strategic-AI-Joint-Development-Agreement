@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JDA Platform — Guidelines</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* ── Left sidebar ── */
+        .left-sidebar {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 32px 24px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 12px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px;
+        }
+
+        .sidebar-nav li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-nav li a:hover,
+        .sidebar-nav li a.active {
+            background: var(--brand-light);
+            color: var(--brand);
+        }
+
+        /* ── Main content ── */
+        .main-panel {
+            padding: 40px 48px;
+            overflow-y: auto;
+            background: var(--bg);
+        }
+
+        .main-panel h2 {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 6px;
+            color: var(--text);
+        }
+
+        .main-panel .sub-text {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0 0 28px;
+        }
+
+        /* ── Rules list ── */
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .rule-item {
+            display: flex;
+            gap: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+            align-items: flex-start;
+            transition: border-color 0.2s;
+        }
+
+        .rule-item:hover { border-color: var(--brand-mid); }
+
+        .rule-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--brand-light);
+            color: var(--brand);
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rule-text {
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--text);
+            padding-top: 4px;
+        }
+
+        /* ── Accept section ── */
+        .accept-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .accept-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            user-select: none;
+        }
+
+        .accept-label input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--brand);
+            cursor: pointer;
+        }
+
+        /* ── Action buttons ── */
+        .action-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .gen-btn {
+            padding: 13px 28px;
+            font-size: 15px;
+            border-radius: 10px;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.2s, box-shadow 0.2s;
+        }
+
+        .gen-btn.enabled {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <img src="/static/logo.jpg" alt="Logo">
+        <div>
+            <div class="brand-name">JDA Platform</div>
+            <div class="brand-sub">Joint Development Agreement System</div>
+        </div>
+    </a>
+    <div class="navbar-links">
+        <a href="/">Compliance Check</a>
+        <a href="/email-verification">Verification</a>
+    </div>
+</nav>
+
+<div class="dashboard-layout">
+
+    <!-- Left sidebar nav -->
+    <div class="left-sidebar">
+        <p class="sidebar-section-title">Navigation</p>
+        <ul class="sidebar-nav">
+            <li><a href="/" >Compliance Check</a></li>
+            <li><a href="/email-verification">Email Verification</a></li>
+            <li><a href="/dashboard" class="active">JDA Guidelines</a></li>
+        </ul>
+
+        <p class="sidebar-section-title">Generate</p>
+        <ul class="sidebar-nav">
+            <li><a href="/document-ready?type=jda">JDA Document</a></li>
+            <li><a href="/document-ready?type=ca">CA Certificate</a></li>
+        </ul>
+
+        <div style="margin-top: auto; padding-top: 40px;">
+            <div class="info-box" style="font-size:13px;">
+                Accept the terms below to unlock document generation.
+            </div>
+        </div>
+    </div>
+
+    <!-- Main panel -->
+    <div class="main-panel">
+        <h2>Joint Development Agreement Guidelines</h2>
+        <p class="sub-text">Ensure all conditions under the Income Tax Act — Section 45(5A) are met before generating your JDA.</p>
+
+        <div class="rules-list">
+            <div class="rule-item">
+                <div class="rule-num">1</div>
+                <div class="rule-text">
+                    <b>CMDA Registration:</b> As Per Income Tax Act — Section 45(5A), ensure the JDA will be registered under CMDA Legally.
+                </div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-num">2</div>
+                <div class="rule-text">
+                    <b>Capital Gains Trigger:</b> Capital Gains Tax Liability for the landowner arises in the year the certificate of completion for the whole or part of the project is issued by the competent authority.
+                </div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-num">3</div>
+                <div class="rule-text">
+                    <b>Stamp Duty Valuation:</b> The stamp duty value (SDV) of the landowner's share of property on the date of issue of the completion certificate, plus any monetary consideration, shall be deemed as the full value of consideration.
+                </div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-num">4</div>
+                <div class="rule-text">
+                    <b>TDS under Section 194-IC:</b> Tax Deducted at Source (TDS) must be deducted at 10% by the developer on any monetary consideration paid to the landowner.
+                </div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-num">5</div>
+                <div class="rule-text">
+                    <b>Transfer Restriction:</b> The benefits of Section 45(5A) are not applicable if the landowner transfers their share in the project on or before the date of issue of the completion certificate.
+                </div>
+            </div>
+        </div>
+
+        <!-- Accept checkbox -->
+        <div class="accept-section">
+            <label class="accept-label">
+                <input type="checkbox" id="acceptRules">
+                <span>I confirm that I have read and agree to all the above terms and conditions.</span>
+            </label>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-buttons">
+            <button id="generateJDA" class="btn btn-primary gen-btn">Generate JDA</button>
+            <button id="generateCACert" class="btn gen-btn" style="background:#0891b2;color:#fff;">Generate CA Certificate</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const checkbox   = document.getElementById("acceptRules");
+    const jdaBtn     = document.getElementById("generateJDA");
+    const caBtn      = document.getElementById("generateCACert");
+
+    checkbox.addEventListener("change", function() {
+        jdaBtn.classList.toggle("enabled", this.checked);
+        caBtn.classList.toggle("enabled", this.checked);
+    });
+
+    jdaBtn.addEventListener("click", function() {
+        if (checkbox.checked) window.location.href = "/document-ready?type=jda";
+    });
+
+    caBtn.addEventListener("click", function() {
+        if (checkbox.checked) window.location.href = "/document-ready?type=ca";
+    });
+</script>
+
+    {% include 'chat_widget.html' %}
+</body>
+</html>

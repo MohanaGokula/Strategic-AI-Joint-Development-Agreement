@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JDA Platform — CMDA Compliance Checker</title>
+    <meta name="description" content="CMDA & RERA Compliance Checker for Joint Development Agreements in Chennai">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .hero-banner {
+            background: linear-gradient(135deg, #1a6b5e 0%, #2d9b87 60%, #3ab8a0 100%);
+            color: white;
+            padding: 48px 36px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: 0 8px 32px rgba(26,107,94,0.25);
+        }
+
+        .hero-text h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 0 10px;
+            letter-spacing: -0.5px;
+            color: #fff;
+        }
+
+        .hero-text p {
+            margin: 0;
+            opacity: 0.88;
+            font-size: 15px;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+
+        .hero-logo {
+            height: 140px;
+            width: auto;
+            opacity: 0.9;
+            border-radius: 8px;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .step-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .step-card.active-card {
+            border-color: var(--brand-mid);
+            box-shadow: 0 0 0 3px rgba(45,155,135,0.1), var(--shadow-sm);
+        }
+
+        .step-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .step-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--brand-light);
+            color: var(--brand);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-card-header h3 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .inline-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .compliance-result {
+            margin-bottom: 24px;
+        }
+
+        .result-approved-banner {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: var(--radius);
+            padding: 16px 22px;
+            margin-bottom: 16px;
+        }
+
+        .result-rejected-banner {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: var(--radius);
+            padding: 16px 22px;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 28px 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .form-links-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        #form-wait-msg {
+            font-size: 14px;
+            color: var(--brand);
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .summary-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .summary-box h4 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: var(--brand);
+        }
+
+        .tax-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .tax-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-size: 14px;
+        }
+
+        .tax-card h5 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--brand);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <img src="/static/logo.jpg" alt="Logo">
+        <div>
+            <div class="brand-name">JDA Platform</div>
+            <div class="brand-sub">Joint Development Agreement System</div>
+        </div>
+    </a>
+    <div class="navbar-links">
+        <a href="/email-verification">Email Verification</a>
+        <a href="/dashboard">Dashboard</a>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- Hero banner -->
+    <div class="hero-banner">
+        <div class="hero-text">
+            <h1>CMDA &amp; RERA Compliance Checker</h1>
+            <p>Instantly verify your project against Chennai Metropolitan Development Authority and RERA regulations before generating your Joint Development Agreement.</p>
+        </div>
+        <img src="/static/logo.jpg" alt="Logo" class="hero-logo">
+    </div>
+
+    <!-- Step 1: Compliance Check -->
+    <div class="step-grid">
+        <div class="step-card active-card" id="step1Card">
+            <div class="step-card-header">
+                <div class="step-badge">1</div>
+                <h3>Project Compliance</h3>
+            </div>
+
+            <div class="inline-3">
+                <div class="form-group">
+                    <label>Road Width (ft)</label>
+                    <input type="number" id="road_width" placeholder="e.g. 40">
+                </div>
+                <div class="form-group">
+                    <label>Plot Size (sqm)</label>
+                    <input type="number" id="plot_size" placeholder="e.g. 240">
+                </div>
+                <div class="form-group">
+                    <label>Total Units</label>
+                    <input type="number" id="total_units" placeholder="e.g. 12">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="checkCompliance()">Check Compliance</button>
+            </div>
+        </div>
+
+        <!-- Compliance Result -->
+        <div id="complianceResult" class="step-card compliance-result" style="display:none;"></div>
+    </div>
+
+    <!-- ── Legal Document Analysis Section ── -->
+    <div id="legalDocsSection" style="display:none;">
+        <div class="section-divider">Legal Document Analysis</div>
+
+        <div id="legalDocsLoading" style="display:none;text-align:center;padding:28px;">
+            <div class="legal-spinner"></div>
+            <p style="margin-top:12px;color:var(--muted);font-size:14px;">Reading CMDA, RERA, Income Tax &amp; GST documents…</p>
+        </div>
+
+        <div id="legalDocsTabs" style="display:none;">
+            <div class="legal-tab-bar">
+                <button class="legal-tab-btn active" data-ltab="cmda">🏛️ CMDA / TNCDRBR</button>
+                <button class="legal-tab-btn" data-ltab="rera">🏠 RERA</button>
+                <button class="legal-tab-btn" data-ltab="income_tax">💰 Income Tax</button>
+                <button class="legal-tab-btn" data-ltab="gst">🧾 GST</button>
+            </div>
+            <div id="ltab-cmda"       class="legal-tab-panel"></div>
+            <div id="ltab-rera"       class="legal-tab-panel" style="display:none;"></div>
+            <div id="ltab-income_tax" class="legal-tab-panel" style="display:none;"></div>
+            <div id="ltab-gst"        class="legal-tab-panel" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- Step 2: Owner section -->
+    <div id="ownerSection" style="display:none;">
+        <div class="section-divider">Share Model</div>
+
+        <div class="step-grid">
+            <div class="step-card">
+                <div class="step-card-header">
+                    <div class="step-badge">2</div>
+                    <h3>Owner Requirements</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>Floors you want to own</label>
+                    <input type="number" id="owner_floors" placeholder="e.g. 4">
+                </div>
+
+                <div class="form-group">
+                    <label>Project Type</label>
+                    <select id="project_type">
+                        <option value="Lease">Lease</option>
+                        <option value="Selling">Selling</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-teal" onclick="generateShareChart()">Generate Share Chart</button>
+                </div>
+            </div>
+
+            <div class="step-card" id="shareChartCard" style="display:none;">
+                <div class="step-card-header">
+                    <div class="step-badge">2b</div>
+                    <h3>Floor Distribution</h3>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="pieChart" width="220" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Revenue -->
+        <div id="locationSection" style="display:none;">
+            <div class="section-divider">Revenue Projection</div>
+
+            <div class="step-grid">
+                <div class="step-card">
+                    <div class="step-card-header">
+                        <div class="step-badge">3</div>
+                        <h3>Location &amp; Market Rate</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Area / Locality</label>
+                        <input type="text" id="area" list="localityList" placeholder="e.g. Saidapet">
+                        <datalist id="localityList"></datalist>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="generateRevenueModel()">Generate Revenue Model</button>
+                    </div>
+                </div>
+
+                <div class="step-card" id="profitChartCard" style="display:none;">
+                    <div class="step-card-header">
+                        <div class="step-badge">3b</div>
+                        <h3>Revenue Comparison</h3>
+                    </div>
+                    <div class="chart-wrap">
+                        <canvas id="profitChart" width="220" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div id="summary" style="display:none;"></div>
+        </div>
+
+        <!-- Step 4: Forms -->
+        <div id="formsSection" style="display:none;">
+            <div class="section-divider">Required Forms</div>
+
+            <div class="step-card">
+                <div class="step-card-header">
+                    <div class="step-badge">4</div>
+                    <h3>Submit Both Forms to Continue</h3>
+                </div>
+                <p style="color:var(--muted);font-size:14px;margin:0 0 16px;">
+                    Fill out both forms using the emails you'll use for verification. Both must be opened before you can proceed.
+                </p>
+                <div class="form-links-row">
+                    <a href="https://forms.gle/r5sJ5whhJciHSUWi6" class="nav-btn" target="_blank" onclick="handleFormSubmission('landowner')" id="btn-landowner">Landowner Form</a>
+                    <a href="https://forms.gle/DznvXY8thrpkfYLa7" class="nav-btn" target="_blank" onclick="handleFormSubmission('builder')" id="btn-builder">Builder Form</a>
+                </div>
+                <p id="form-wait-msg">Waiting for BOTH forms to be opened before continuing...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-tip">
+        <p>Already submitted the form? <a href="/email-verification">Go to Email Verification →</a></p>
+    </div>
+
+</div>
+
+<script src="/static/chart.js"></script>
+<script src="/static/script.js"></script>
+<script>
+    // ── Legal tab switching ──
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.legal-tab-btn');
+        if (!btn) return;
+        const tab = btn.dataset.ltab;
+        document.querySelectorAll('.legal-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.legal-tab-panel').forEach(p => p.style.display = 'none');
+        btn.classList.add('active');
+        const panel = document.getElementById('ltab-' + tab);
+        if (panel) panel.style.display = 'block';
+    });
+
+    function legalBadge(status) {
+        const map = {
+            'Required':'background:#eff6ff;color:#2563eb;',
+            'Optional':'background:#f9fafb;color:#6b7280;',
+            'Not Applicable':'background:#f9fafb;color:#6b7280;',
+            'Applicable':'background:#f0fdf4;color:#16a34a;',
+        };
+        return `<span style="display:inline-block;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:700;${map[status]||'background:#f9fafb;color:#6b7280;'}">${status}</span>`;
+    }
+
+    function renderLegalPanel(d) {
+        if (!d || d.error) return `<div style="color:#dc2626;padding:16px;background:#fef2f2;border-radius:8px;">⚠️ ${d?.error||'Failed to load.'}</div>`;
+        const appBadge = d.applies
+            ? '<span style="background:#f0fdf4;color:#16a34a;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:700;">Applicable</span>'
+            : '<span style="background:#f9fafb;color:#6b7280;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:700;">Not Applicable</span>';
+
+        const provisions = (d.key_provisions||[]).map(p=>`
+            <div style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#eff6ff;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;">
+                    <span style="font-weight:800;font-size:12px;color:#2563eb;background:#fff;border:1px solid #2563eb;border-radius:6px;padding:2px 8px;">§ ${p.section}</span>
+                    <span style="font-size:13px;font-weight:600;flex:1;">${p.title}</span>
+                    <span style="font-size:11px;color:#64748b;">${p.source} — p.${p.page}</span>
+                </div>
+                <div style="padding:12px 14px;font-size:13px;display:flex;flex-direction:column;gap:6px;">
+                    <p><strong>Requirement:</strong> ${p.requirement}</p>
+                    <p style="color:#1e3a8a;"><strong>Project Impact:</strong> ${p.project_impact}</p>
+                </div>
+            </div>`).join('') || '<p style="color:#64748b;font-size:13px;">No specific provisions extracted.</p>';
+
+        const obligations = (d.obligations||[]).map(o=>`<li style="background:#f9fafb;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:12px;">${o}</li>`).join('') || '<li style="font-size:12px;color:#64748b;">None identified.</li>';
+        const deadlines   = (d.deadlines||[]).map(dl=>`<li style="background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:12px;">🕐 ${dl}</li>`).join('') || '<li style="font-size:12px;color:#64748b;">No specific deadlines.</li>';
+        const penalties   = (d.penalties||[]).map(p=>`<li style="background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:12px;">⚠️ ${p}</li>`).join('') || '<li style="font-size:12px;color:#64748b;">No penalties listed.</li>';
+
+        const checklist = (d.checklist||[]).map(c=>{
+            const bg = c.status==='Required' ? 'background:#fef2f2;border-color:#fca5a5;' : c.status==='Optional' ? 'background:#fefce8;border-color:#fde68a;' : 'background:#f9fafb;border-color:#e2e8f0;';
+            const icon = c.status==='Required' ? '☐' : c.status==='Optional' ? '◻' : '✗';
+            return `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:6px;border:1px solid;${bg}font-size:13px;margin-bottom:6px;flex-wrap:wrap;">
+                <span style="font-size:16px;">${icon}</span>
+                <span style="flex:1;">${c.item}</span>
+                ${legalBadge(c.status)}
+            </div>`;
+        }).join('') || '<p style="color:#64748b;font-size:13px;">No checklist items.</p>';
+
+        return `
+        <div style="display:flex;flex-direction:column;gap:20px;padding:24px;">
+            <div>
+                <h3 style="font-size:16px;font-weight:700;color:#1e3a8a;margin:0 0 6px;">${d.act_name||'—'}</h3>
+                <div style="font-size:13px;color:#64748b;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${appBadge} ${d.applicability||''}</div>
+            </div>
+            <div>
+                <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">Key Provisions from the Document</h4>
+                ${provisions}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;">
+                <div><h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Obligations</h4><ul style="list-style:none;padding:0;margin:0;">${obligations}</ul></div>
+                <div><h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Deadlines</h4><ul style="list-style:none;padding:0;margin:0;">${deadlines}</ul></div>
+                <div><h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Penalties</h4><ul style="list-style:none;padding:0;margin:0;">${penalties}</ul></div>
+            </div>
+            <div>
+                <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Compliance Checklist</h4>
+                ${checklist}
+            </div>
+        </div>`;
+    }
+
+    async function fetchLegalDocs(payload) {
+        const section  = document.getElementById('legalDocsSection');
+        const loading  = document.getElementById('legalDocsLoading');
+        const tabs     = document.getElementById('legalDocsTabs');
+        section.style.display = 'block';
+        loading.style.display = 'block';
+        tabs.style.display    = 'none';
+        try {
+            const resp = await fetch('/api/compliance/legal-docs', {
+                method : 'POST',
+                headers: {'Content-Type':'application/json'},
+                body   : JSON.stringify(payload)
+            });
+            const data = await resp.json();
+            ['cmda','rera','income_tax','gst'].forEach(key => {
+                const p = document.getElementById('ltab-' + key);
+                if (p) p.innerHTML = renderLegalPanel(data[key]);
+            });
+            tabs.style.display = 'block';
+        } catch(err) {
+            loading.innerHTML = `<p style="color:#dc2626;">Error loading legal documents: ${err.message}</p>`;
+        } finally {
+            loading.style.display = 'none';
+        }
+    }
+
+    // Override renderComplianceUI BEFORE it can be called (DOMContentLoaded)
+    window.addEventListener('DOMContentLoaded', function() {
+
+        // Override the compliance UI renderer with the styled version
+        window.renderComplianceUI = function(result) {
+            const container = document.getElementById("complianceResult");
+            container.style.display = "block";
+
+            if (result.final_status !== "CMDA Eligible") {
+                container.innerHTML = `
+                    <div class="step-card-header">
+                        <div class="step-badge" style="background:#fee2e2;color:#dc2626;">!</div>
+                        <h3 style="color:#dc2626;">Construction Rejected</h3>
+                    </div>
+                    <div class="result-rejected-banner">
+                        <b>Reason:</b> ${result.reason}
+                    </div>`;
+                document.getElementById('legalDocsSection').style.display = 'none';
+                return;
+            }
+
+            const cmda = result.cmda_details;
+            const rera = result.rera_details;
+
+            container.innerHTML = `
+                <div class="step-card-header">
+                    <div class="step-badge" style="background:#dcfce7;color:#16a34a;">OK</div>
+                    <h3 style="color:#16a34a;">CMDA Approved</h3>
+                </div>
+                <div class="result-approved-banner">
+                    <div style="padding:5px 0;">Building Type: <b>${cmda.building_type_allowed}</b></div>
+                    <div style="padding:5px 0;">Max Floors: <b>${cmda.max_floors ?? "High-Rise (No Limit)"}</b></div>
+                    <div style="padding:5px 0;">RERA Required: <b>${rera.rera_required ? "Yes" : "No"}</b></div>
+                    <div style="padding:5px 0;">70% Escrow: <b>${rera.escrow_70_percent_rule ? "Applicable" : "Not Required"}</b></div>
+                </div>`;
+
+            // Auto-fetch legal docs using the compliance inputs
+            const payload = {
+                roadWidth    : parseFloat(document.getElementById('road_width').value) || 30,
+                plotSize     : parseFloat(document.getElementById('plot_size').value)  || 200,
+                totalUnits   : parseInt(document.getElementById('total_units').value)  || 10,
+                buildingType : cmda.building_type_allowed || 'Apartment',
+                floors       : (cmda.max_floors_allowed !== undefined && cmda.max_floors_allowed !== null) ? parseInt(cmda.max_floors_allowed) : 4,
+                zone         : 'Chennai',
+                parking      : true,
+                cornerPlot   : false
+            };
+            fetchLegalDocs(payload);
+        };
+
+        // Override the summary renderer with the styled version
+        window._renderSummary = function(area, ratePerSqft, ownerRevenue, builderRevenue, tax) {
+            const summaryEl = document.getElementById("summary");
+            summaryEl.style.display = "block";
+
+            const profitCard = document.getElementById("profitChartCard");
+            if (profitCard) profitCard.style.display = "block";
+
+            const formsSection = document.getElementById("formsSection");
+            if (formsSection) formsSection.style.display = "block";
+
+            summaryEl.innerHTML = `
+                <div class="section-divider">Summary</div>
+                <div class="step-grid">
+                    <div class="summary-box">
+                        <h4>Revenue Summary</h4>
+                        <div>Location: <b>${area}</b></div>
+                        <div>Market Rate: <b>₹${Math.round(ratePerSqft).toLocaleString()} / sqft</b></div>
+                        <div>Owner Revenue: <b>₹${Math.round(ownerRevenue).toLocaleString()}</b></div>
+                        <div>Builder Revenue: <b>₹${Math.round(builderRevenue).toLocaleString()}</b></div>
+                    </div>
+                    <div class="tax-grid">
+                        <div class="tax-card">
+                            <h5>Owner Tax</h5>
+                            <div>Income Tax: ₹${Math.round(tax.owner.Tax_Payable.Income_Tax).toLocaleString()}</div>
+                            <div>GST: ₹${Math.round(tax.owner.Tax_Payable.GST.net_gst_payable).toLocaleString()}</div>
+                        </div>
+                        <div class="tax-card">
+                            <h5>Builder Tax</h5>
+                            <div>Income Tax: ₹${Math.round(tax.builder.Tax_Payable.Income_Tax).toLocaleString()}</div>
+                            <div>GST: ₹${Math.round(tax.builder.Tax_Payable.GST.net_gst_payable).toLocaleString()}</div>
+                        </div>
+                    </div>
+                </div>`;
+        };
+    });
+</script>
+
+    {% include 'chat_widget.html' %}
+</body>
+</html>

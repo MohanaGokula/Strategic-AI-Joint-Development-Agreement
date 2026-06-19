@@ -1,0 +1,80 @@
+<!-- Global AI Assistant Widget -->
+<div class="global-ai-widget">
+    <!-- Chat Window -->
+    <div class="ai-chat-window" id="globalChatWindow">
+        <div class="ai-chat-header">
+            <h3>Platform Assistant</h3>
+            <span class="close-btn" onclick="toggleGlobalChat()">×</span>
+        </div>
+        <div class="ai-chat-messages" id="globalChatMessages">
+            <div class="global-msg ai">
+                Hello! I'm your JDA Platform assistant. How can I help you today?
+            </div>
+        </div>
+        <div class="ai-chat-input">
+            <input type="text" id="globalChatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendGlobalMessage()">
+            <button onclick="sendGlobalMessage()">Send</button>
+        </div>
+    </div>
+
+    <!-- Bubble -->
+    <div class="ai-bubble" id="globalChatBubble" onclick="toggleGlobalChat()">
+        AI
+    </div>
+</div>
+
+<script>
+    let globalChatHistory = [];
+
+    function toggleGlobalChat() {
+        const win = document.getElementById('globalChatWindow');
+        const isVisible = win.style.display === 'flex';
+        win.style.display = isVisible ? 'none' : 'flex';
+        
+        if (!isVisible) {
+            document.getElementById('globalChatInput').focus();
+        }
+    }
+
+    async function sendGlobalMessage() {
+        const input = document.getElementById('globalChatInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        input.value = '';
+        addGlobalMessage('user', msg);
+        
+        const messagesDiv = document.getElementById('globalChatMessages');
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'global-msg ai';
+        typingDiv.innerHTML = '<i>Thinking...</i>';
+        messagesDiv.appendChild(typingDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        try {
+            const response = await fetch('/global-chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg, history: globalChatHistory })
+            });
+            const data = await response.json();
+            
+            typingDiv.remove();
+            addGlobalMessage('ai', data.message);
+            globalChatHistory.push({ role: 'user', content: msg });
+            globalChatHistory.push({ role: 'assistant', content: data.message });
+            
+        } catch (err) {
+            typingDiv.innerHTML = 'Sorry, something went wrong.';
+        }
+    }
+
+    function addGlobalMessage(role, text) {
+        const div = document.createElement('div');
+        div.className = `global-msg ${role}`;
+        div.innerText = text;
+        const box = document.getElementById('globalChatMessages');
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+</script>

@@ -1,0 +1,8 @@
+.env
+
+__pycache__
+ai/__pycache__
+ai/data
+data
+data/Agreement.pdf
+data/REDEVELOPMENT AGREEMENT.docx

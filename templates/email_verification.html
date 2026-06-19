@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JDA Platform — Email Verification</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .verify-page {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .verify-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px 44px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .verify-card-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .verify-card-header img {
+            height: 110px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+        }
+
+        .verify-card-header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 0 6px;
+            color: var(--text);
+        }
+
+        .verify-card-header p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .verify-section {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+        }
+
+        .verify-section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 10px;
+        }
+
+        .continue-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+            padding: 13px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="navbar-brand">
+        <img src="/static/logo.jpg" alt="Logo">
+        <div>
+            <div class="brand-name">JDA Platform</div>
+            <div class="brand-sub">Joint Development Agreement System</div>
+        </div>
+    </a>
+    <div class="navbar-links">
+        <a href="/">← Back to Compliance Check</a>
+    </div>
+</nav>
+
+<div class="verify-page">
+    <div class="verify-card">
+        <div class="verify-card-header">
+            <img src="/static/logo.jpg" alt="Logo">
+            <h1>Email Verification</h1>
+            <p>Enter the email addresses used in the Google Forms to verify your responses.</p>
+        </div>
+
+        <div class="verify-section">
+            <div class="verify-section-label">Landowner / Owner</div>
+            <div class="email-row">
+                <input type="email" id="ownerEmail" placeholder="owner@example.com">
+                <button onclick="verifyEmail('owner')" class="verify-btn">Verify</button>
+            </div>
+            <div id="ownerStatus" class="status-box"></div>
+        </div>
+
+        <div class="verify-section">
+            <div class="verify-section-label">Builder / Developer</div>
+            <div class="email-row">
+                <input type="email" id="builderEmail" placeholder="builder@example.com">
+                <button onclick="verifyEmail('builder')" class="verify-btn">Verify</button>
+            </div>
+            <div id="builderStatus" class="status-box"></div>
+        </div>
+
+        <div id="continueSection" style="display:none; padding-top:8px;">
+            <button onclick="goToNextPage()" class="btn btn-primary continue-btn">
+                Continue to Dashboard →
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/script.js"></script>
+    {% include 'chat_widget.html' %}
+</body>
+</html>
